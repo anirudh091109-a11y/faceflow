@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FaceFlow</title>
+<style>
+body{font-family:sans-serif;background:#0b0b12;color:#eee;padding:20px;text-align:center;margin:0}
+input{margin:15px 0;padding:8px;background:#222;color:#fff;border:1px solid #444;border-radius:6px}
+#sc{font-size:56px;color:#a29bfe;font-weight:bold;margin:10px}
+#v{font-size:18px;color:#74b9ff;margin-bottom:15px}
+#u{text-align:left;line-height:1.8;padding-left:20px}
+</style>
+</head>
+<body>
+<h1>FaceFlow</h1>
+<p>Facial Symmetry AI Coach</p>
+<input type="file" id="f" accept="image/*">
+<p id="s">Loading AI model...</p>
+<div id="r" style="display:none">
+<div id="sc">-</div>
+<div id="v"></div>
+<h3>Your Daily Routine</h3>
+<ul id="u"></ul>
+</div>
+<canvas id="c" style="display:none"></canvas>
+<script type="module">
+import { FaceLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+const s = document.getElementById("s");
+const c = document.getElementById("c");
+const f = document.getElementById("f");
+const r = document.getElementById("r");
+const v = document.getElementById("v");
+const u = document.getElementById("u");
+const sc = document.getElementById("sc");
+const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+const lm = await FaceLandmarker.createFromOptions(vision, {
+  baseOptions: {
+    modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+    delegate: "CPU"
+  },
+  runningMode: "IMAGE",
+  numFaces: 1
+});
+s.textContent = "AI Ready! Pick a selfie.";
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+f.addEventListener("change",async e=>{
+const file=e.target.files[0]; if(!file)return;
+s.textContent="Analyzing...";
+const img=new Image(); img.src=URL.createObjectURL(file); await img.decode();
+const scale=Math.min(1,640/Math.max(img.width,img.height));
+c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+const res=lm.detect(c);
+if(!res.faceLandmarks||!res.faceLandmarks.length){s.textContent="No face detected.";return;}
+const p=res.faceLandmarks[0];
+const mid=(p[33].x+p[263].x)/2, es=dist(p[33],p[263]), ms=dist(p[61],p[291]);
+const ea=Math.abs((p[33].x-mid)+(p[263].x-mid))/es;
+const ma=Math.abs((p[61].x-mid)+(p[291].x-mid))/ms;
+const score=Math.max(0,Math.min(100,Math.round(100-(ea*0.5+ma*0.5)*220)));
+sc.textContent=score;
+v.textContent=score>=85?"Very balanced":score>=70?"Mild asymmetry":score>=55?"Noticeable asymmetry":"Significant asymmetry";
+const items=["Cheek lift - 15 reps each side","Jawline press - 20 slow reps","Eye circles - 10 each way","Lip stretch - 15 reps","Forehead smoothing - 10 reps"];
+u.innerHTML="";
+items.forEach(t=>{const li=document.createElement("li");li.textContent=t;u.appendChild(li);});
+r.style.display="block"; s.textContent="Done!";
+});
+</script>
+</body>
+</html>
