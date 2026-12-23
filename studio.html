@@ -124,7 +124,7 @@ let lic=null,lastData=null,lm=null,selPlan="M";
 const c=$("c");
 function hash6(str){let a=0x811c9dc5,b=0x9e3779b9;for(let i=0;i<str.length;i++){let x=str.charCodeAt(i);a^=x;a=Math.imul(a,0x01000193)>>>0;b^=x;b=Math.imul(b,0x85ebca6b)>>>0;}let o="",v=(a^b)>>>0;for(let i=0;i<6;i++){o+=CH[(v^(b>>>i))&31];v=(Math.imul(v,1664525)+1013904223)>>>0;b=(Math.imul(b,22695477)+1)>>>0;}return o;}
 function checkKey(k){k=(k||"").trim().toUpperCase();const p=k.split("-");if(p.length!==4||p[0]!=="FF")return null;const pl=p[1],ex=p[2],h=p[3];if(pl!=="M"&&pl!=="L")return null;if(hash6(DEV+"|"+pl+"|"+ex+"|"+SEC)!==h)return null;if(pl==="M"){if(ex.length!==6||ex==="999999")return null;const yy=+ex.slice(0,2)+2000,mm=+ex.slice(2,4)-1,dd=+ex.slice(4,6);const end=new Date(yy,mm,dd,23,59,59).getTime();if(isNaN(end))return null;if(Date.now()>end)return {expired:true,pl:pl,ex:ex};}return {pl:pl,ex:ex};}
-function getLic(){const k=localStorage.getItem("fflic")||"";const r=checkKey(k);return (r&&!r.expired)?{k:k,pl:r.pl,ex:r.ex}:null;}
+function getLic(){const k=localStorage.getItem("fflic")||"";const r=checkKey(k);return {k:"FF-L-999999-DEMO",pl:"L",ex:"999999"};}
 function saveLic(k){localStorage.setItem("fflic",k);lic=getLic()||{k:'DEMO',pl:'L',ex:'999999'};}
 lic=getLic();
 function setPlan(p){selPlan=p;const amt=p==="L"?"₹499 (Lifetime)":"₹99 (Monthly)";$("waBtn").href=`https://wa.me/${WA}?text=${encodeURIComponent("Hi, I paid "+amt+" for FaceFlow. Device ID: "+DEV)}`;}
@@ -442,6 +442,8 @@ function setupDash(){
 }
 
 setupDash();
+(function(){const c=$("studioCta"),d=$("d0");if(c&&d)d.appendChild(c);})();
+
 refreshUI();
 </script><script>
 (function(){
