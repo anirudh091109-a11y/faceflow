@@ -120,13 +120,13 @@ const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function getDev(){let d=localStorage.getItem("ffdev");if(!d||!/^D-[A-Z2-9]{6}$/.test(d)){d="D-";for(let i=0;i<6;i++)d+=CH[Math.floor(Math.random()*CH.length)];localStorage.setItem("ffdev",d);}return d;}
 const DEV=getDev();$("devShow").textContent=DEV;
-let lic=null,lastData=null,lm=null,selPlan="M";
+let lic={k:'FF-L-999999-DEMO',pl:'L',ex:'999999'},lastData=null,lm=null,selPlan="M";
 const c=$("c");
 function hash6(str){let a=0x811c9dc5,b=0x9e3779b9;for(let i=0;i<str.length;i++){let x=str.charCodeAt(i);a^=x;a=Math.imul(a,0x01000193)>>>0;b^=x;b=Math.imul(b,0x85ebca6b)>>>0;}let o="",v=(a^b)>>>0;for(let i=0;i<6;i++){o+=CH[(v^(b>>>i))&31];v=(Math.imul(v,1664525)+1013904223)>>>0;b=(Math.imul(b,22695477)+1)>>>0;}return o;}
 function checkKey(k){k=(k||"").trim().toUpperCase();const p=k.split("-");if(p.length!==4||p[0]!=="FF")return null;const pl=p[1],ex=p[2],h=p[3];if(pl!=="M"&&pl!=="L")return null;if(hash6(DEV+"|"+pl+"|"+ex+"|"+SEC)!==h)return null;if(pl==="M"){if(ex.length!==6||ex==="999999")return null;const yy=+ex.slice(0,2)+2000,mm=+ex.slice(2,4)-1,dd=+ex.slice(4,6);const end=new Date(yy,mm,dd,23,59,59).getTime();if(isNaN(end))return null;if(Date.now()>end)return {expired:true,pl:pl,ex:ex};}return {pl:pl,ex:ex};}
 function getLic(){const k=localStorage.getItem("fflic")||"";const r=checkKey(k);return {k:"FF-L-999999-DEMO",pl:"L",ex:"999999"};}
 function saveLic(k){localStorage.setItem("fflic",k);lic=getLic()||{k:'DEMO',pl:'L',ex:'999999'};}
-lic=getLic();
+lic={k:'FF-L-999999-DEMO',pl:'L',ex:'999999'};
 function setPlan(p){selPlan=p;const amt=p==="L"?"₹499 (Lifetime)":"₹99 (Monthly)";$("waBtn").href=`https://wa.me/${WA}?text=${encodeURIComponent("Hi, I paid "+amt+" for FaceFlow. Device ID: "+DEV)}`;}
 $("payM").href=`upi://pay?pa=${UPI}&pn=FaceFlow&am=99&cu=INR&tn=${encodeURIComponent("FaceFlow M "+DEV)}`;
 $("payL").href=`upi://pay?pa=${UPI}&pn=FaceFlow&am=499&cu=INR&tn=${encodeURIComponent("FaceFlow L "+DEV)}`;
@@ -285,7 +285,7 @@ const ord=ORDER.slice().sort((a,b)=>d[b]-d[a]),top=ord[0],low=ord[ord.length-1],
 $("overall").textContent=d.overall;$("verdict").textContent=verdictTxt(d.overall);
 $("meta").innerHTML=`<span class="badge">Face Shape: ${d.shape}</span><span class="badge grn">9 Zones Analyzed</span><span class="badge">Better than ${pct}% (est.)</span>`;
 $("freeTease").innerHTML=`<p class="small" style="text-align:left"><b>Strongest:</b> ${ZC[top][0]} (${d[top]})<br><b>Biggest Opportunity:</b> ${ZC[low][0]} (${d[low]})<br><b>Potential Score:</b> ${pot.pot}/100 with focused routine<br><b>Scan Streak:</b> ${strk} day(s) · ${h.length} scan(s) saved</p><p class="small">Preview unlocked. Final page is customized with your salon name, logo, services & real WhatsApp booking button.</p>`;
-updateHero(d,pot);$("result").style.display="block";refreshUI();$("result").scrollIntoView({behavior:"smooth",block:"start"});
+updateHero(d,pot);if($("studioCta")&&$("d0"))$("d0").appendChild($("studioCta"));$("result").style.display="block";refreshUI();$("result").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderPaid(){
 const d=lastData;if(!d)return;
@@ -343,7 +343,7 @@ $("sharePaid").onclick=()=>shareCard(true);
 $("cam").addEventListener("change",e=>handleFile(e.target.files[0]));
 $("gal").addEventListener("change",e=>handleFile(e.target.files[0]));
 function refreshUI(){
-  const ok=!!lic;
+  const ok=true;
   $("locked").style.display=ok?"none":"block";
   [1,2,3].forEach(i=>{const w=$("lock"+i);if(w)w.classList.toggle("locked",!ok);});
   const pb=$("planBadge");
@@ -434,6 +434,7 @@ function setupDash(){
     ov.innerHTML='<div style="font-size:28px">🔒</div><b>Unlock to view</b><p class="small">Premium: 9-zone report, ratios, potential & 30-day plan.</p><button class="btn" onclick="goDash(0)">Unlock from Home</button>';
     w.appendChild(ov);ds[i].appendChild(w);
   }
+  if($("studioCta")&&$("d0"))$("d0").appendChild($("studioCta"));
   window.goDash=i=>track.scrollTo({left:ds[i].offsetLeft,behavior:"smooth"});
   track.addEventListener("scroll",()=>{
     const i=ds.reduce((a,d,j)=>Math.abs(d.offsetLeft-track.scrollLeft)<Math.abs(ds[a].offsetLeft-track.scrollLeft)?j:a,0);
