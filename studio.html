@@ -1,0 +1,468 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FaceFlow Studio - AI Skin & Face Analysis Demo</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#0b0b12;color:#eee;max-width:540px;margin:auto;line-height:1.45}
+h1{font-size:26px;margin:0;text-align:center;background:linear-gradient(90deg,#a29bfe,#74b9ff);-webkit-background-clip:text;color:transparent}
+.sub{color:#999;font-size:12.5px;text-align:center;margin:4px 0 12px}
+.card{background:#15151f;border:1px solid #262637;border-radius:14px;padding:13px;margin:11px 0}
+.btn{display:block;width:100%;padding:11px;margin:7px 0;border:0;border-radius:10px;background:#6c5ce7;color:#fff;font-size:14px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.btn.alt{background:#0984e3}.btn.grn{background:#00b894}.btn.wa{background:#25D366}.btn.dark{background:#222233}
+.small{color:#999;font-size:12px;text-align:center}.row{display:flex;gap:8px}
+.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#6c5ce733;color:#a29bfe;margin:2px}
+.badge.grn{background:#00b89433;color:#00b894}
+.prog{height:8px;background:#262637;border-radius:6px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c5ce7,#00b894);transition:width .35s}
+.stage{color:#74b9ff;font-size:13px;text-align:center;min-height:18px}
+.score{font-size:62px;font-weight:800;color:#a29bfe;text-align:center;line-height:1}
+.verd{text-align:center;color:#74b9ff;font-size:17px;margin:4px 0}
+.zone{background:#10101a;border-radius:10px;padding:11px;margin:10px 0;border-left:4px solid #6c5ce7}
+.zone h4{margin:0 0 4px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.zs{font-size:20px;font-weight:800;color:#a29bfe}
+.bar{height:7px;background:#262637;border-radius:5px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:#6c5ce7}
+.zone p{margin:5px 0 0;color:#bbb;font-size:12.5px}
+.media{display:flex;gap:8px;align-items:center;margin:8px 0}
+.media canvas,.svgbox svg{width:120px;height:80px;border-radius:8px;border:1px solid #333;background:#0c0c14}
+.tag{padding:2px 7px;border-radius:20px;font-size:11px;font-weight:700}
+.tag.g{background:#00b89433;color:#00b894}.tag.y{background:#fdcb6e33;color:#fdcb6e}.tag.r{background:#e1705533;color:#e17055}
+.ratio{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #222;font-size:13px}
+.ratio b{color:#a29bfe}
+input,select{width:100%;padding:10px;margin:6px 0;border-radius:9px;border:1px solid #333;background:#0f0f18;color:#fff;font-size:14px}
+.price{display:flex;gap:8px;margin:9px 0}
+.pcard{flex:1;background:#10101a;border:1px solid #333;border-radius:12px;padding:11px 6px;text-align:center;cursor:pointer}
+.pcard.pop{border-color:#6c5ce7;background:#18182a}
+.pcard b{font-size:21px;color:#a29bfe;display:block}
+.trust{background:#0f2a24;border:1px solid #00b89455;color:#7bed9f;border-radius:10px;padding:9px;font-size:12.5px;text-align:center;margin:9px 0}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal>div{background:#15151f;border:1px solid #333;border-radius:14px;padding:15px;width:100%;max-width:400px}
+details{background:#10101a;border-radius:9px;padding:8px 10px;margin:8px 0;font-size:13px}
+.chk{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:13px}
+.chk input{width:auto;margin:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:#0b0b12ee;padding:6px 0;z-index:60}
+.tab{flex:1;min-width:76px;padding:8px 4px;border:1px solid #2a2a3a;border-radius:10px;background:#15151f;color:#aaa;font-size:12px;font-weight:700;cursor:pointer}
+.tab.active{background:#6c5ce7;color:#fff;border-color:#6c5ce7}
+.dash-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;gap:8px}
+.dash-track::-webkit-scrollbar{display:none}
+.dash{min-width:100%;flex:0 0 100%;scroll-snap-align:start}
+.hero{text-align:center}
+.avatar-wrap{display:flex;justify-content:center;margin:6px 0}
+.avatar{width:116px;height:116px;border-radius:50%;border:3px solid #a29bfe;box-shadow:0 0 20px #6c5ce788;background:#10101a}
+.ring{width:170px;height:170px;border-radius:50%;margin:0 auto;background:conic-gradient(#6c5ce7 var(--p,0%),#262637 0);display:flex;align-items:center;justify-content:center}
+.ring-in{width:144px;height:144px;border-radius:50%;background:#12121c;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .score{font-size:52px;line-height:1}
+.ring .verd{font-size:13px;margin:2px 0 0}
+.hero-stats{display:flex;gap:6px;margin:10px 0 6px}
+.stat{flex:1;background:#10101a;border:1px solid #262637;border-radius:10px;padding:8px 2px}
+.stat span{display:block;font-size:10px;color:#888}
+.stat b{font-size:15px;color:#a29bfe}
+.lockwrap{position:relative;margin-top:8px}
+.lockwrap.locked .blurme{filter:blur(7px);pointer-events:none;user-select:none}
+.lockOverlay{display:none;position:absolute;inset:0;background:#0b0b12cc;border-radius:12px;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:16px;z-index:5}
+.lockwrap.locked .lockOverlay{display:flex}
+.seo{color:#aaa;font-size:12.5px;line-height:1.6;margin:20px 0}
+.seo h2{font-size:15px;color:#ddd;margin:14px 0 4px}
+
+#locked{display:none!important}#demoBanner{background:#18182a;border:1px solid #6c5ce7;color:#a29bfe;text-align:center;padding:8px;font-size:12px;font-weight:700;border-radius:9px;margin:6px 0}</style><meta name="description" content="Free AI facial symmetry test with golden ratio, face shape, 9-zone skin and hair analysis.">
+</head><body><div id='demoBanner'>DEMO PREVIEW - Custom salon version after setup</div>
+<h1>FaceFlow Studio</h1>
+<p class="sub">Facial Symmetry, Golden Ratio, 9-Zone Skin &amp; Hair Analysis</p>
+<div class="card"><b>How it works</b><p class="small" style="text-align:left">1. Take a selfie (camera or gallery)<br>2. AI detects 468 points, fixes tilt &amp; aspect ratio<br>3. Get 9-zone scores, Golden Ratios, Skin &amp; Hair analysis</p>
+<details><summary>Photo Guide for best accuracy</summary>Use natural daylight, front-facing, neutral expression, hair off forehead if possible, no filters/heavy makeup. Photo stays on your device.</details>
+<div id="profBox"></div></div>
+<div class="card"><label style="font-size:13px;color:#bbb">Choose a clear front-facing selfie:</label>
+<div class="row"><button class="btn" onclick="document.getElementById('cam').click()">Take Selfie (Camera)</button>
+<button class="btn alt" onclick="document.getElementById('gal').click()">From Gallery</button></div>
+<input type="file" id="cam" accept="image/*" capture="user" style="display:none">
+<input type="file" id="gal" accept="image/*" style="display:none">
+<div id="loadBox" style="display:none"><div class="prog"><i id="pbar"></i></div><div class="stage" id="stage">Starting AI...</div></div></div>
+<div id="result" style="display:none">
+<div class="card"><div class="score" id="overall">-</div><div class="verd" id="verdict"></div>
+<div id="meta" style="text-align:center"></div><div id="freeTease"></div>
+<button id="shareFree" class="btn grn">Share My Score Card (PNG)</button></div>
+<div id="locked" class="card"><h3 style="margin-top:0">🔒 Unlock Detailed 9-Zone Report</h3>
+<p class="small" style="text-align:left">9-zone scores with zoomed crops &amp; ideal diagrams (Eyes, Brows, Cheeks, Jaw, Lips, Nose, Hairline/Density, Hair Type/Styling, Skin Quality), Golden Ratios, Potential Score, Strong/Focus, exercises, 30-Day Plan, Skincare/Haircare, Progress Chart.</p>
+<div class="price"><div class="pcard" id="cardM"><b>₹99</b><span>Monthly (30 Days)</span></div>
+<div class="pcard pop" id="cardL"><span class="badge">Most Popular</span><b>₹499</b><span>Lifetime Access</span></div></div>
+<div class="trust">🛡️ 48-Hour Money-Back Assurance: Full refund if access is not provided within 48 hours.</div>
+<p class="small">Your Device ID: <b id="devShow" style="color:#74b9ff">-</b></p>
+<button id="copyId" class="btn dark">Copy Device ID &amp; UPI ID</button>
+<a id="payM" class="btn" href="#">Pay ₹99 via UPI (Monthly)</a>
+<a id="payL" class="btn alt" href="#">Pay ₹499 via UPI (Lifetime)</a>
+<p class="small">Send screenshot + Device ID on WhatsApp. Key arrives in 5-10 min. Screenshots are verified in the UPI app (fake = no refund).</p>
+<a id="waBtn" class="btn wa" href="#">Send Screenshot on WhatsApp</a>
+<input id="licKey" placeholder="Enter Unlock Key (e.g. FF-M-270119-XXXXXX)">
+<button id="verBtn" class="btn grn">Verify &amp; Unlock</button><p id="msg" class="small"></p></div>
+<div id="paid" style="display:none">
+<div id="planBadge" class="trust" style="display:none"></div>
+<div class="card"><h3 style="margin-top:0">📊 9-Zone Breakdown (Zoom + Ideal)</h3><div id="zones"></div></div>
+<div class="card"><h3 style="margin-top:0">📐 Golden Ratios &amp; Phi Harmony</h3><div id="phiBadge" class="trust"></div><div id="ratios"></div></div>
+<div class="card"><h3 style="margin-top:0">🎯 Potential Score &amp; Insights</h3><div id="potentialBox"></div>
+<p class="small" style="text-align:left;color:#00b894"><b>Strong:</b> <span id="strongTxt"></span></p>
+<p class="small" style="text-align:left;color:#e17055"><b>Focus:</b> <span id="weakTxt"></span></p></div>
+<div class="card"><h3 style="margin-top:0">📅 30-Day Routine &amp; Daily Checklist</h3><div id="plan"></div><div id="checklist"></div></div>
+<div class="card"><h3 style="margin-top:0">📈 Progress Tracker &amp; Trend</h3><canvas id="chart" width="300" height="120" style="width:100%;background:#10101a;border-radius:9px"></canvas><div id="progress"></div><p class="small" id="nextScan"></p></div>
+<button id="sharePaid" class="btn grn">Share Detailed Summary (PNG)</button>
+<p class="small">Wellness &amp; entertainment only. Not medical advice. Skin/Hair estimates depend on photo lighting. Photo stays on your device.</p></div>
+</div>
+<footer class="seo"><h2>Free AI Facial Symmetry Test</h2><p>FaceFlow AI analyzes 468 points for facial symmetry, golden ratio harmony, face shape and 9 zones.</p><p>Wellness only, not medical advice. Photo stays on your device.</p></footer>
+<div class="card" id="studioCta"><b>Want this for your salon?</b><p class="small" style="text-align:left">Custom page with your salon name, logo, services, price list, real WhatsApp booking button and QR code.</p><a class="btn wa" href="https://wa.me/918529015058?text=Hi%2C%20I%20saw%20the%20FaceFlow%20Studio%20demo%20and%20want%20this%20for%20my%20salon" target="_blank">Enquire on WhatsApp</a><p class="small">DM "DEMO" on Instagram for your salon's custom preview.</p></div>
+<div id="profModal" class="modal"><div><h3 style="margin-top:0">Profile Login</h3>
+<p class="small" style="text-align:left">Create profile to save history and track Day 1 to Day 30 progress.</p>
+<input id="pName" placeholder="Your Name"><input id="pContact" placeholder="Email or Phone">
+<input id="pPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN">
+<button id="pSave" class="btn grn">Save &amp; Login</button><button id="pClose" class="btn dark">Close</button></div></div>
+<canvas id="c" style="display:none"></canvas>
+<script type="module">
+const UPI="aniruddh5058@fam",WA="918529015058",SEC="F4C3FL0W_S3CR3T_2026",CH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function getDev(){let d=localStorage.getItem("ffdev");if(!d||!/^D-[A-Z2-9]{6}$/.test(d)){d="D-";for(let i=0;i<6;i++)d+=CH[Math.floor(Math.random()*CH.length)];localStorage.setItem("ffdev",d);}return d;}
+const DEV=getDev();$("devShow").textContent=DEV;
+let lic=null,lastData=null,lm=null,selPlan="M";
+const c=$("c");
+function hash6(str){let a=0x811c9dc5,b=0x9e3779b9;for(let i=0;i<str.length;i++){let x=str.charCodeAt(i);a^=x;a=Math.imul(a,0x01000193)>>>0;b^=x;b=Math.imul(b,0x85ebca6b)>>>0;}let o="",v=(a^b)>>>0;for(let i=0;i<6;i++){o+=CH[(v^(b>>>i))&31];v=(Math.imul(v,1664525)+1013904223)>>>0;b=(Math.imul(b,22695477)+1)>>>0;}return o;}
+function checkKey(k){k=(k||"").trim().toUpperCase();const p=k.split("-");if(p.length!==4||p[0]!=="FF")return null;const pl=p[1],ex=p[2],h=p[3];if(pl!=="M"&&pl!=="L")return null;if(hash6(DEV+"|"+pl+"|"+ex+"|"+SEC)!==h)return null;if(pl==="M"){if(ex.length!==6||ex==="999999")return null;const yy=+ex.slice(0,2)+2000,mm=+ex.slice(2,4)-1,dd=+ex.slice(4,6);const end=new Date(yy,mm,dd,23,59,59).getTime();if(isNaN(end))return null;if(Date.now()>end)return {expired:true,pl:pl,ex:ex};}return {pl:pl,ex:ex};}
+function getLic(){const k=localStorage.getItem("fflic")||"";const r=checkKey(k);return (r&&!r.expired)?{k:k,pl:r.pl,ex:r.ex}:null;}
+function saveLic(k){localStorage.setItem("fflic",k);lic=getLic()||{k:'DEMO',pl:'L',ex:'999999'};}
+lic=getLic();
+function setPlan(p){selPlan=p;const amt=p==="L"?"₹499 (Lifetime)":"₹99 (Monthly)";$("waBtn").href=`https://wa.me/${WA}?text=${encodeURIComponent("Hi, I paid "+amt+" for FaceFlow. Device ID: "+DEV)}`;}
+$("payM").href=`upi://pay?pa=${UPI}&pn=FaceFlow&am=99&cu=INR&tn=${encodeURIComponent("FaceFlow M "+DEV)}`;
+$("payL").href=`upi://pay?pa=${UPI}&pn=FaceFlow&am=499&cu=INR&tn=${encodeURIComponent("FaceFlow L "+DEV)}`;
+$("payM").onclick=()=>setPlan("M");$("payL").onclick=()=>setPlan("L");
+$("cardM").onclick=()=>{setPlan("M");location.href=$("payM").href;};
+$("cardL").onclick=()=>{setPlan("L");location.href=$("payL").href;};
+setPlan("M");
+$("verBtn").onclick=()=>{const r=checkKey($("licKey").value);if(!r){$("msg").style.color="#e17055";$("msg").textContent="Invalid key for this device.";return;}if(r.expired){$("msg").style.color="#fdcb6e";$("msg").textContent="Monthly key expired. Please renew.";return;}saveLic($("licKey").value.trim().toUpperCase());$("msg").style.color="#00b894";$("msg").textContent="Unlocked ("+r.pl+") successfully!";refreshUI();};
+$("copyId").onclick=()=>{const t="Device ID: "+DEV+" | UPI: "+UPI;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert("Copied: "+t));else alert(t);};
+function getProf(){try{return JSON.parse(localStorage.getItem("ffprof")||"null");}catch{return null;}}
+function histKey(){const p=getProf();return "ffhist_"+(p&&p.c?p.c.toLowerCase():"guest");}
+function renderProf(){const p=getProf(),b=$("profBox");if(p){b.innerHTML=`<p class="small" style="text-align:left">Logged in: <b>${p.n}</b> (${p.c})</p><button class="btn dark" onclick="openProf()">Switch / Edit Profile</button>`;}else b.innerHTML=`<button class="btn dark" onclick="openProf()">Login / Create Profile</button>`;}
+window.openProf=()=>{const p=getProf()||{};$("pName").value=p.n||"";$("pContact").value=p.c||"";$("pPin").value="";$("profModal").style.display="flex";};
+$("pClose").onclick=()=>$("profModal").style.display="none";
+$("pSave").onclick=()=>{const n=$("pName").value.trim(),c2=$("pContact").value.trim(),pin=$("pPin").value.trim();if(!n||!c2||pin.length!==4){alert("Enter Name, Contact and 4-digit PIN.");return;}localStorage.setItem("ffprof",JSON.stringify({n:n,c:c2,pin:pin}));$("profModal").style.display="none";renderProf();if(lastData)renderPaid();};
+renderProf();
+function setP(p,t){$("loadBox").style.display="block";$("pbar").style.width=p+"%";$("stage").textContent=t;}
+(async()=>{try{setP(15,"Loading AI face model (468 points)...");const m=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs");const vis=await m.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");const mp="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";lm=await m.FaceLandmarker.createFromOptions(vis,{baseOptions:{modelAssetPath:mp,delegate:"CPU"},runningMode:"IMAGE",numFaces:1,minFaceDetectionConfidence:0.15,minFacePresenceConfidence:0.15});setP(100,"AI Ready! Pick a clear front selfie.");setTimeout(()=>$("loadBox").style.display="none",1200);}catch(e){$("stage").textContent="AI error: "+e.message;}})();
+async function handleFile(file){
+if(!file)return;
+if(!lm){$("stage").textContent="AI model loading...";return;}
+setP(10,"Loading photo...");
+let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"});}catch(e){const im=new Image();im.src=URL.createObjectURL(file);await im.decode();bmp=im;}
+setP(22,"Detecting face...");
+const at=[{r:0,m:1024,c:0},{r:0,m:1024,c:0.78},{r:90,m:1024,c:0},{r:270,m:1024,c:0},{r:180,m:1024,c:0},{r:0,m:640,c:0.65}];
+let res=null;
+for(const a of at){
+const w0=bmp.width||bmp.naturalWidth,h0=bmp.height||bmp.naturalHeight;
+let sw=w0,sh=h0,sx=0,sy=0;
+if(a.c){sw=Math.round(w0*a.c);sh=Math.round(h0*a.c);sx=Math.round((w0-sw)/2);sy=Math.round((h0-sh)/2);}
+const sc=Math.min(1,a.m/Math.max(sw,sh)),rot=a.r===90||a.r===270;
+c.width=Math.round((rot?sh:sw)*sc);c.height=Math.round((rot?sw:sh)*sc);
+const ctx=c.getContext("2d");ctx.save();ctx.translate(c.width/2,c.height/2);ctx.rotate(a.r*Math.PI/180);
+const dw=rot?c.height:c.width,dh=rot?c.width:c.height;
+ctx.drawImage(bmp,sx,sy,sw,sh,-dw/2,-dh/2,dw,dh);ctx.restore();
+const r=lm.detect(c);if(r.faceLandmarks&&r.faceLandmarks.length){res=r;break;}
+}
+if(!res){setP(100,"No face detected. Please use a clearer front selfie.");return;}
+setP(35,"468 landmarks detected...");await sleep(700);setP(50,"Normalizing tilt & measuring ratios...");await sleep(700);setP(68,"Analyzing 9 zones (Skin & Hair pixels)...");await sleep(900);setP(85,"Building potential score & insights...");await sleep(700);
+const d=analyze(res.faceLandmarks[0],c.width/c.height);d.pts=res.faceLandmarks[0];d.cw=c.width;d.ch=c.height;lastData=d;
+setP(100,"Detailed report ready!");await sleep(500);$("loadBox").style.display="none";renderResult();
+}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function normPts(p,asp){const ang=Math.atan2(p[263].y-p[33].y,(p[263].x-p[33].x)*asp),cs=Math.cos(-ang),si=Math.sin(-ang);return p.map(q=>{const x=q.x*asp,y=q.y;return {x:x*cs-y*si,y:x*si+y*cs};});}
+function SC(dv){dv=Math.max(0,dv);return Math.max(15,Math.min(97,Math.round(100-9*dv-0.6*dv*dv)));}
+function H(v,lo,hi){if(v>=lo&&v<=hi)return 100;const d=v<lo?(lo-v):(v-hi),w=(hi-lo)||0.1;return Math.max(0,100-(d/w)*60);}
+const cl=(v,a=20,b=96)=>Math.max(a,Math.min(b,Math.round(v)));
+function skinHairPx(p,asp){
+const x=c.getContext("2d"),W=c.width,Hh=c.height,o={skin:{acne:62,spots:62,tone:63,texture:62,overall:62},density:"Medium",hairType:"Wavy / Medium",hairScore:62};
+if(!x||W<20)return o;
+const P=i=>[p[i].x*W,p[i].y*Hh],D=(i,j)=>Math.hypot((p[i].x-p[j].x)*W,(p[i].y-p[j].y)*Hh),fw=Math.max(24,D(234,454));
+function st(x0,y0,x1,y1){
+x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(W-1,Math.ceil(x1));y1=Math.min(Hh-1,Math.ceil(y1));
+if(x1-x0<4||y1-y0<4)return null;
+const im=x.getImageData(x0,y0,x1-x0,y1-y0).data;let n=0,sl=0,sl2=0,sr=0,eg=0,pl=null;
+for(let i=0;i<im.length;i+=16){if(im[i+3]<40)continue;const r=im[i],g=im[i+1],b=im[i+2],l=0.299*r+0.587*g+0.114*b;n++;sl+=l;sl2+=l*l;sr+=r-(g+b)/2;if(pl!==null)eg+=Math.abs(l-pl);pl=l;}
+if(!n)return null;const mn=sl/n,sd=Math.sqrt(Math.max(0,sl2/n-mn*mn));return {n,mn,sd,red:sr/n,eg:eg/n,im};
+}
+const fx=P(10)[0],fy=(P(10)[1]+P(151)[1])/2,fh=st(fx-fw*0.2,fy-fw*0.09,fx+fw*0.2,fy+fw*0.05);
+const clx=(P(50)[0]+P(116)[0]+P(205)[0])/3,cly=(P(50)[1]+P(116)[1]+P(205)[1])/3,cL=st(clx-fw*0.09,cly-fw*0.06,clx+fw*0.09,cly+fw*0.06);
+const crx=(P(280)[0]+P(345)[0]+P(425)[0])/3,cry=(P(280)[1]+P(345)[1]+P(425)[1])/3,cR=st(crx-fw*0.09,cry-fw*0.06,crx+fw*0.09,cry+fw*0.06);
+const nz=st(P(1)[0]-fw*0.05,P(1)[1]-fw*0.08,P(1)[0]+fw*0.05,P(1)[1]+fw*0.04);
+const sk=[fh,cL,cR,nz].filter(Boolean);let skin={acne:62,spots:62,tone:63,texture:62,overall:62};
+if(sk.length){let sr=0,ssd=0,seg=0,sp=0,tot=0;
+sk.forEach(b=>{sr+=b.red;ssd+=b.sd;seg+=b.eg;const im=b.im,th=b.mn-22;for(let i=0;i<im.length;i+=16){if(im[i+3]<40)continue;const l=0.299*im[i]+0.587*im[i+1]+0.114*im[i+2];tot++;if(l<th)sp++;}});
+sr/=sk.length;ssd/=sk.length;seg/=sk.length;const spr=tot?sp/tot*100:0;
+skin.acne=cl(95-Math.max(0,sr-22)*2.5,28,95);skin.spots=cl(95-spr*2.4-Math.max(0,ssd-12)*1.2);
+skin.tone=cl(94-Math.max(0,ssd-10)*2.0);skin.texture=cl(94-Math.max(0,seg-8)*3.0);
+skin.overall=cl(skin.acne*0.3+skin.spots*0.28+skin.tone*0.22+skin.texture*0.2,25,92);}
+const hy0=Math.max(0,P(10)[1]-fw*0.42),hy1=Math.max(2,P(10)[1]-fw*0.03),hx0=Math.max(0,P(127)[0]-fw*0.12),hx1=Math.min(W-1,P(356)[0]+fw*0.12);
+const hp=st(hx0,hy0,hx1,hy1);let density="Medium",hairType="Wavy / Medium",hairScore=62;
+if(hp&&fh){let dk=0,t2=0;const im=hp.im,th=fh.mn-26;
+for(let i=0;i<im.length;i+=16){if(im[i+3]<40)continue;const l=0.299*im[i]+0.587*im[i+1]+0.114*im[i+2];t2++;if(l<th)dk++;}
+const cov=t2?dk/t2*100:50;density=cov>62?"High":cov>38?"Medium":"Low / Thinning";
+const tx=hp.eg+hp.sd*0.6;hairType=tx>34?"Curly / Coily (High Texture)":tx>22?"Wavy / Textured":"Straight / Smooth";
+hairScore=cl(48+cov*0.30+Math.min(18,(hp.sd+hp.eg)*0.45),25,90);}
+return {skin,density,hairType,hairScore};
+}
+function analyze(p,asp){
+const q=normPts(p,asp),mid=(q[33].x+q[263].x)/2,fw=dist(q[234],q[454])||1,es=dist(q[33],q[263])||1;
+const eAsy=Math.abs(Math.abs(q[33].x-mid)-Math.abs(q[263].x-mid))/es*100,eTilt=Math.abs(q[33].y-q[263].y)/es*100;
+const eyes=SC(eAsy*0.55+eTilt*1.05);
+const bAsy=Math.abs(Math.abs(q[70].x-mid)-Math.abs(q[300].x-mid))/es*100,bTilt=Math.abs(q[70].y-q[300].y)/es*100;
+const brows=SC(bAsy*0.5+bTilt*1.0);
+const cAsy=Math.abs(Math.abs(q[234].x-mid)-Math.abs(q[454].x-mid))/fw*100,cBal=Math.abs(dist(q[116],q[1])-dist(q[345],q[1]))/fw*100;
+const cheeks=SC(cAsy*0.38+cBal*0.48);
+const jAsy=Math.abs(Math.abs(q[172].x-mid)-Math.abs(q[397].x-mid))/fw*100,jChin=Math.abs(q[152].x-mid)/fw*100,jawW=dist(q[172],q[397])/fw;
+const jaw=SC(jAsy*0.42+jChin*0.75+Math.abs(jawW-0.78)*3.5);
+const mAsy=Math.abs(Math.abs(q[61].x-mid)-Math.abs(q[291].x-mid))/es*100,mTilt=Math.abs(q[61].y-q[291].y)/es*100,nSpan=dist(q[102],q[331])||1,mSpan=dist(q[61],q[291])||1;
+const lips=SC(mAsy*0.45+mTilt*0.8+Math.abs(mSpan/nSpan-1.55)*2.6);
+const nDev=Math.abs(q[1].x-mid)/fw*100,nTilt=Math.abs(q[168].x-q[1].x)/fw*100;
+const nose=SC(nDev*0.75+nTilt*0.7);
+const hDev=Math.abs(q[10].x-mid)/fw*100,hTmp=Math.abs(Math.abs(q[127].x-mid)-Math.abs(q[356].x-mid))/fw*100;
+const hair=SC(hDev*0.55+hTmp*0.55);
+const px=skinHairPx(p,asp),skin=px.skin.overall,hairStyle=px.hairScore;
+const hairline=(hDev<2.2&&hTmp<2.2)?"Balanced":hTmp>3.5?"M-shaped / Uneven Temples":hDev>2.5?"Asymmetric Hairline":"High Hairline";
+const lenW=dist(q[10],q[152])/fw;
+const shape=lenW>1.52?"Oblong":jawW>0.84?"Square":jawW<0.73?"Heart":lenW<1.28?"Round":"Oval";
+const overall=Math.max(15,Math.min(97,Math.round(eyes*0.14+brows*0.07+cheeks*0.12+jaw*0.14+lips*0.12+nose*0.08+hair*0.08+skin*0.15+hairStyle*0.10)));
+const phi=Math.round((H(lenW,1.3,1.58)+H(jawW,0.75,0.82)+H(es/fw,0.6,0.72)+H(mSpan/nSpan,1.5,1.62))/4);
+const ratios=[["Face Length/Width",lenW.toFixed(2),"1.30-1.58 (Phi)"],["Jaw/Cheekbone",jawW.toFixed(2),"0.75-0.82"],["Eye Spacing/Face",(es/fw).toFixed(2),"0.60-0.72"],["Mouth/Nose Width",(mSpan/nSpan).toFixed(2),"1.50-1.62"],["Nose Tip Deviation",nDev.toFixed(1)+"%","<2.0%"]];
+const metrics={eyes:{spacing:es/fw,tilt:eTilt,asy:eAsy},brows:{tilt:bTilt,asy:bAsy},cheeks:{bal:cBal,asy:cAsy},jaw:{ratio:jawW,chin:jChin,asy:jAsy},lips:{ratio:mSpan/nSpan,tilt:mTilt,asy:mAsy},nose:{dev:nDev,tilt:nTilt},hair:{dev:hDev,temple:hTmp}};
+return {overall,eyes,brows,cheeks,jaw,lips,nose,hair,skin,hairStyle,shape,phi,ratios,metrics,skinD:px.skin,hairInfo:{density:px.density,hairType:px.hairType,hairline:hairline}};
+}
+const ORDER=["eyes","brows","cheeks","jaw","lips","nose","hair","skin","hairStyle"];
+const ZC={eyes:["Eyes","Eye circles 10 each way + blink holds 20s"],brows:["Eyebrows","Brow lifts 15 reps + forehead relax 30s"],cheeks:["Cheeks & Midface","Cheek lifts 15/side + smiling holds 10s"],jaw:["Jaw & Chin","Jawline press 20 reps + chin tucks 10"],lips:["Lips & Mouth","Smile-to-pucker 15 reps + lip seal holds"],nose:["Nose Alignment","Nasal breathing 2m + gentle bridge massage"],hair:["Hairline & Density","Scalp massage 2m + sulfate-free wash + avoid tight styles"],skin:["Skin Quality","AM cleanser+moisturizer+SPF; PM cleanser+niacinamide/salicylic(if acne)+moisturizer; track in daylight"],hairStyle:["Hair Type & Hairstyle","Face-shape matched cut + light styling + weekly hair mask"]};
+function detailText(k,v,d){
+if(k==="skin"&&d.skinD){const x=d.skinD;return `Acne/Blemish redness: ${x.acne}/100, Dark spots: ${x.spots}/100, Tone evenness: ${x.tone}/100, Texture: ${x.texture}/100. ${v>=75?"Overall clarity is good.":"Visible redness/blemishes/uneven tone detected-follow AM/PM skincare routine."}`;}
+if(k==="hairStyle"&&d.hairInfo){return `Estimated Type: ${d.hairInfo.hairType} | Density: ${d.hairInfo.density} | Hairline: ${d.hairInfo.hairline}. (Visual estimate from photo-not medical.)`;}
+if(k==="hair"){return `${d.hairInfo?d.hairInfo.hairline:""} - ${v>=75?"Hairline/temples look balanced.":"Hairline/temple asymmetry visible-use even styling and scalp care."}`;}
+const b={eyes:v>=78?"Eye level and spacing balanced.":"Eye offset detected-focus on symmetry.",brows:v>=78?"Brow height/tilt balanced.":"Brow tilt mismatch-work on posture.",cheeks:v>=78?"Cheekbone balance good.":"Midface width/volume imbalance-practice cheek lifts.",jaw:v>=78?"Jawline & chin balanced.":"Jaw/chin deviates from midline-practice jawline exercises.",lips:v>=78?"Mouth corners & width balanced.":"Mouth tilt/width gap-practice lip exercises.",nose:v>=78?"Nose tip near midline.":"Nose tip slightly deviates-focus posture/breathing."};return b[k]||b.eyes;
+}
+function idealSVG(k){
+const m={eyes:'<circle cx="40" cy="42" r="12" stroke="#a29bfe" fill="none" stroke-width="2"/><circle cx="80" cy="42" r="12" stroke="#a29bfe" fill="none" stroke-width="2"/><line x1="20" y1="42" x2="100" y2="42" stroke="#74b9ff"/><line x1="60" y1="20" x2="60" y2="64" stroke="#555"/>',brows:'<path d="M28 44 Q45 30 60 44" stroke="#a29bfe" fill="none" stroke-width="3"/><path d="M60 44 Q75 30 92 44" stroke="#a29bfe" fill="none" stroke-width="3"/><line x1="20" y1="44" x2="100" y2="44" stroke="#74b9ff"/>',cheeks:'<ellipse cx="60" cy="42" rx="30" ry="34" stroke="#555" fill="none"/><circle cx="38" cy="44" r="4" fill="#a29bfe"/><circle cx="82" cy="44" r="4" fill="#a29bfe"/><line x1="60" y1="8" x2="60" y2="76" stroke="#74b9ff" stroke-dasharray="3"/>',jaw:'<path d="M30 16 L30 46 Q60 80 90 46 L90 16" stroke="#a29bfe" fill="none" stroke-width="3"/><line x1="36" y1="48" x2="84" y2="48" stroke="#74b9ff"/>',lips:'<ellipse cx="60" cy="46" rx="22" ry="7" stroke="#a29bfe" fill="none" stroke-width="2"/><line x1="44" y1="24" x2="76" y2="24" stroke="#74b9ff"/>',nose:'<path d="M60 16 L48 52 L72 52 Z" stroke="#a29bfe" fill="none" stroke-width="2"/><line x1="60" y1="8" x2="60" y2="72" stroke="#74b9ff" stroke-dasharray="3"/>',hair:'<path d="M25 40 Q40 12 60 14 Q80 12 95 40" stroke="#a29bfe" fill="none" stroke-width="3"/><line x1="25" y1="40" x2="25" y2="56" stroke="#555"/><line x1="95" y1="40" x2="95" y2="56" stroke="#555"/>',skin:'<ellipse cx="60" cy="42" rx="28" ry="34" stroke="#555" fill="none"/><circle cx="48" cy="34" r="3" fill="#e17055"/><circle cx="72" cy="30" r="2" fill="#e17055"/><circle cx="66" cy="50" r="2.5" fill="#e17055"/>',hairStyle:'<ellipse cx="60" cy="46" rx="26" ry="30" stroke="#555" fill="none"/><path d="M34 42 Q44 16 76 20 Q92 30 86 42" stroke="#a29bfe" fill="none" stroke-width="3"/>'};
+const lab={eyes:"1 eye-width apart",brows:"Equal height & tilt",cheeks:"Balanced width",jaw:"Jaw/Cheek 0.75-0.82",lips:"Mouth/Nose 1.5-1.62",nose:"Tip near midline",hair:"Even temples",skin:"Even tone",hairStyle:"Match face shape"};
+return `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="80" fill="#0c0c14"/>${m[k]||""}<text x="60" y="74" fill="#9aa" font-size="7" text-anchor="middle">${lab[k]||""}</text></svg>`;
+}
+function idealLine(k,d){const m=d.metrics;
+if(k==="eyes")return `Spacing ${m.eyes.spacing.toFixed(2)} (Ideal 0.60-0.72), Tilt ${m.eyes.tilt.toFixed(1)}% (Ideal <1.5%)`;
+if(k==="brows")return `Tilt ${m.brows.tilt.toFixed(1)}% (Ideal <1.5%), Asymmetry ${m.brows.asy.toFixed(1)}% (Ideal <2%)`;
+if(k==="cheeks")return `Balance ${m.cheeks.bal.toFixed(1)}% (Ideal <2%), Asymmetry ${m.cheeks.asy.toFixed(1)}% (Ideal <2%)`;
+if(k==="jaw")return `Jaw/Cheek ${m.jaw.ratio.toFixed(2)} (Ideal 0.75-0.82), Chin dev ${m.jaw.chin.toFixed(1)}% (Ideal <1.5%)`;
+if(k==="lips")return `Mouth/Nose ${m.lips.ratio.toFixed(2)} (Ideal 1.50-1.62), Tilt ${m.lips.tilt.toFixed(1)}% (Ideal <1.5%)`;
+if(k==="nose")return `Tip dev ${m.nose.dev.toFixed(1)}% (Ideal <2.0%)`;
+if(k==="hair")return `Hairline ${m.hair.dev.toFixed(1)}% (Ideal <2.2%), Temple ${m.hair.temple.toFixed(1)}% (Ideal <2.2%)`;
+if(k==="skin")return `Acne ${d.skinD.acne}, Spots ${d.skinD.spots}, Tone ${d.skinD.tone}, Texture ${d.skinD.texture} (Target 80+)`;
+return `Type ${d.hairInfo.hairType}, Density ${d.hairInfo.density} (Target 80+)`;}
+function verdictTxt(v){return v>=85?"Excellent Symmetry":v>=72?"Good Balance":v>=60?"Mild Asymmetry":v>=48?"Noticeable Asymmetry":"Significant Asymmetry";}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const a1=0.254829592,a2=-0.284496736,a3=1.421413741,a4=-1.453152027,a5=1.061405429,p=0.3275911;const t=1/(1+p*x);const y=1-(((((a5*t+a4)*t)+a3)*t+a2)*t+a1)*t*Math.exp(-x*x);return s*y;}
+function cdf(z){return 0.5*(1+erf(z/Math.SQRT2));}
+function getHist(){try{return JSON.parse(localStorage.getItem(histKey())||"[]");}catch{return[];}}
+function streak(h){const set=new Set(h.map(x=>x.iso));let n=0,dt=new Date();for(let i=0;i<90;i++){const k=dt.toISOString().slice(0,10);if(!set.has(k))break;n++;dt.setDate(dt.getDate()-1);}return n;}
+function potential(d){const w={eyes:.14,brows:.07,cheeks:.12,jaw:.14,lips:.12,nose:.08,hair:.08,skin:.15,hairStyle:.10};let gain=0,t=[];for(const k in w){const v=d[k],tg=Math.min(90,Math.max(v,82));if(v<tg)gain+=w[k]*(tg-v);if(v<78)t.push([k,v]);}t.sort((a,b)=>a[1]-b[1]);return {pot:Math.max(d.overall,Math.min(97,Math.round(d.overall+gain))),targets:t.slice(0,3)};}
+const ZREG={eyes:[[33,133,362,263],0.12],brows:[[70,105,334,300],0.14],cheeks:[[50,116,205,280,345,425],0.08],jaw:[[172,397,152,234,454],0.08],lips:[[61,291,13,14],0.12],nose:[[1,168,6,197],0.14],hair:[[10,127,356,338],0.20]};
+function cropCanvas(zone){
+const cv=document.createElement("canvas");cv.width=120;cv.height=80;const x=cv.getContext("2d");const d=lastData;if(!d||!d.pts)return cv;
+const W=d.cw,H=d.ch,P=i=>[d.pts[i].x*W,d.pts[i].y*H];
+const fw=Math.max(20,Math.hypot((d.pts[234].x-d.pts[454].x)*W,(d.pts[234].y-d.pts[454].y)*H));
+let x0,x1,y0,y1;
+if(zone==="hairStyle"){const a=P(10);x0=P(127)[0]-fw*0.15;x1=P(356)[0]+fw*0.15;y0=a[1]-fw*0.48;y1=a[1]-fw*0.02;}
+else if(zone==="skin"){const a=P(10);x0=a[0]-fw*0.22;x1=a[0]+fw*0.22;y0=a[1]+fw*0.02;y1=a[1]+fw*0.30;}
+else{const r=ZREG[zone];let xs=[],ys=[];r[0].forEach(i=>{const q=P(i);xs.push(q[0]);ys.push(q[1]);});const pd=fw*r[1];x0=Math.min(...xs)-pd;x1=Math.max(...xs)+pd;y0=Math.min(...ys)-pd;y1=Math.max(...ys)+pd;}
+x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(W,x1);y1=Math.min(H,y1);
+const sw0=x1-x0,sh0=y1-y0;if(sw0<5||sh0<5)return cv;
+const sc=Math.max(120/sw0,80/sh0),sw=120/sc,sh=80/sc,sx=x0+((sw0-sw)/2),sy=y0+((sh0-sh)/2);
+x.drawImage(c,sx,sy,sw,sh,0,0,120,80);return cv;
+}
+function renderResult(){
+const d=lastData;if(!d)return;
+const iso=new Date().toISOString().slice(0,10);
+let hh=getHist();const last=hh[hh.length-1];
+if(last&&last.iso===iso)hh[hh.length-1]={iso:iso,d:iso,s:d.overall,sh:d.shape};else hh.push({iso:iso,d:iso,s:d.overall,sh:d.shape});
+localStorage.setItem(histKey(),JSON.stringify(hh.slice(-14)));
+const h=getHist(),strk=streak(h),pct=Math.max(1,Math.min(99,Math.round(100*cdf((d.overall-68)/12))));
+const ord=ORDER.slice().sort((a,b)=>d[b]-d[a]),top=ord[0],low=ord[ord.length-1],pot=potential(d);
+$("overall").textContent=d.overall;$("verdict").textContent=verdictTxt(d.overall);
+$("meta").innerHTML=`<span class="badge">Face Shape: ${d.shape}</span><span class="badge grn">9 Zones Analyzed</span><span class="badge">Better than ${pct}% (est.)</span>`;
+$("freeTease").innerHTML=`<p class="small" style="text-align:left"><b>Strongest:</b> ${ZC[top][0]} (${d[top]})<br><b>Biggest Opportunity:</b> ${ZC[low][0]} (${d[low]})<br><b>Potential Score:</b> ${pot.pot}/100 with focused routine<br><b>Scan Streak:</b> ${strk} day(s) · ${h.length} scan(s) saved</p><p class="small">Preview unlocked. Final page is customized with your salon name, logo, services & real WhatsApp booking button.</p>`;
+updateHero(d,pot);$("result").style.display="block";refreshUI();$("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderPaid(){
+const d=lastData;if(!d)return;
+const z=$("zones");z.innerHTML="";let st=[],wk=[];
+ORDER.forEach(k=>{
+const v=d[k],tag=v>=85?"g":v>=70?"y":"r",lbl=v>=85?"Strong":v>=70?"Okay":"Focus";
+if(v>=85)st.push(`${ZC[k][0]} (${v})`);if(v<72)wk.push(`${ZC[k][0]} (${v})`);
+const div=document.createElement("div");div.className="zone";
+div.innerHTML=`<h4>${ZC[k][0]} <span class="tag ${tag}">${lbl}</span></h4><div class="zs">${v}/100</div><div class="bar"><i style="width:${v}%"></i></div><div class="media" id="m_${k}"></div><p><b>Ideal vs Yours:</b> ${idealLine(k,d)}</p><p>${detailText(k,v,d)}</p><p><b>Fix:</b> ${ZC[k][1]}</p>`;
+z.appendChild(div);
+const md=div.querySelector("#m_"+k);md.appendChild(cropCanvas(k));
+const sb=document.createElement("div");sb.className="svgbox";sb.innerHTML=idealSVG(k);md.appendChild(sb);
+});
+$("strongTxt").textContent=st.length?st.join(", "):"None above 85 yet";
+$("weakTxt").textContent=wk.length?wk.join(", "):"Overall balanced-maintain routine";
+const pot=potential(d);
+$("potentialBox").innerHTML=`<p class="small" style="text-align:left"><b>Potential Score: ${pot.pot}/100</b> achievable with a consistent routine on focus areas.</p>`+(pot.targets.length?`<p class="small" style="text-align:left">Top focus: ${pot.targets.map(t=>ZC[t[0]][0]+" ("+t[1]+")").join(", ")}</p>`:"");
+$("phiBadge").textContent=`Phi Harmony: ${d.phi}% (Golden Ratio closeness)`;
+$("ratios").innerHTML=d.ratios.map(x=>`<div class="ratio"><span>${x[0]}</span><b>${x[1]} <small style="color:#777">(Ideal ${x[2]})</small></b></div>`).join("");
+const lowK=ORDER.slice().sort((a,b)=>d[a]-d[b]).slice(0,2).map(k=>ZC[k][0]+" ("+d[k]+")");
+const wArr=wk.length?wk:lowK;
+const hsMap={Round:"Add height on top, tapered sides, textured crop; avoid flat fringes",Oval:"Balanced styles-textured crop, side part, medium layers",Square:"Soft fringe or textured layers to soften jaw; light side volume",Heart:"Side-swept fringe, medium sides, avoid too much top width",Oblong:"Fringe/bangs to shorten face, add side volume, avoid tall quiffs"};
+$("plan").innerHTML=`<div class="zone"><p><b>Week 1:</b> Focus on ${wArr.join(", ")} - 1 round daily.</p></div><div class="zone"><p><b>Week 2:</b> Add 60s face massage + targeted exercises.</p></div><div class="zone"><p><b>Week 3:</b> 2 rounds daily (morning + evening).</p></div><div class="zone"><p><b>Week 4:</b> Full routine + weekly scan to track progress.</p></div><div class="zone"><p><b>Hairstyle for ${d.shape} face:</b> ${hsMap[d.shape]||hsMap.Oval}.</p></div><div class="zone"><p><b>Skin AM/PM:</b> AM gentle cleanser + moisturizer + sunscreen; PM cleanser + niacinamide/salicylic (if acne) + moisturizer. Track in daylight.</p></div><div class="zone"><p><b>Hair Care:</b> Gentle sulfate-free wash 2-3x/week, 2m scalp massage, avoid tight styles/heat, weekly protein/hydration mask.</p></div>`;
+renderChecklist();renderProgress();
+}
+function renderChecklist(){
+const iso=new Date().toISOString().slice(0,10),key="ffchk_"+iso;
+let arr=[];try{arr=JSON.parse(localStorage.getItem(key)||"[]");}catch{}
+const items=["Cheek lifts 15/side","Jawline press 20 reps","Eye circles 10 each way","Lip stretch 15 reps","Forehead smoothing 10 reps"];
+$("checklist").innerHTML="<p class='small' style='text-align:left'><b>Today's 5-min routine:</b></p>"+items.map((t,i)=>`<label class="chk"><input type="checkbox" data-i="${i}" ${arr[i]?"checked":""}>${t}</label>`).join("");
+$("checklist").querySelectorAll("input").forEach(cb=>cb.onchange=()=>{const a=[];items.forEach((_,i)=>a.push($("checklist").querySelector(`input[data-i="${i}"]`).checked));localStorage.setItem(key,JSON.stringify(a));});
+}
+function renderProgress(){
+const h=getHist(),box=$("progress");
+if(!h.length)box.innerHTML="<p class='small'>No scans yet.</p>";
+else{let tr="";if(h.length>1){const df=h[h.length-1].s-h[0].s;tr=`<div class="trust">Trend: ${h[0].s} → ${h[h.length-1].s} (${df>=0?"+":""}${df} pts)</div>`;}box.innerHTML=tr+h.slice().reverse().map(x=>`<div class="ratio"><span>${x.d}</span><b>${x.s}/100 (${x.sh||""})</b></div>`).join("");}
+drawChart(h);
+const last=h[h.length-1];if(last){const days=Math.floor((Date.now()-new Date(last.iso+"T00:00:00").getTime())/864e5);$("nextScan").textContent=days>=7?"Ready for your next scan - track your progress!":("Next scan recommended in "+(7-days)+" day(s)");}else $("nextScan").textContent="";
+}
+function drawChart(h){
+const cv=$("chart");if(!cv)return;const x=cv.getContext("2d");x.clearRect(0,0,300,120);
+x.strokeStyle="#262637";x.lineWidth=1;[25,50,75,100].forEach(v=>{const y=110-v;x.beginPath();x.moveTo(10,y);x.lineTo(290,y);x.stroke();});
+if(h.length<2)return;
+const n=h.length,pts=h.map((e,i)=>[10+i*(280/(n-1)),110-e.s]);
+x.strokeStyle="#6c5ce7";x.lineWidth=3;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+x.fillStyle="#00b894";pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],4,0,7);x.fill();});
+x.fillStyle="#aaa";x.font="11px sans-serif";x.fillText("Overall score trend (last "+n+" scans)",10,14);
+}
+async function makeCard(paid){const cv=document.createElement("canvas");cv.width=600;cv.height=800;const x=cv.getContext("2d");const g=x.createLinearGradient(0,0,600,800);g.addColorStop(0,"#121226");g.addColorStop(1,"#0b0b12");x.fillStyle=g;x.fillRect(0,0,600,800);x.strokeStyle="#6c5ce7";x.lineWidth=4;x.strokeRect(20,20,560,760);x.fillStyle="#a29bfe";x.font="bold 36px sans-serif";x.textAlign="center";x.fillText("FaceFlow AI",300,90);x.fillStyle="#aaa";x.font="16px sans-serif";x.fillText("Facial Symmetry, Golden Ratio & 9-Zone Analysis",300,120);const d=lastData;if(!d)return null;x.fillStyle="#74b9ff";x.font="bold 150px sans-serif";x.fillText(String(d.overall),300,320);x.fillStyle="#eee";x.font="bold 26px sans-serif";x.fillText(verdictTxt(d.overall),300,370);x.fillStyle="#a29bfe";x.font="bold 24px sans-serif";x.fillText("Face Shape: "+d.shape,300,420);x.fillStyle="#00b894";x.font="18px sans-serif";x.fillText("9-Zone AI Report",300,465);
+if(paid){let y=510;x.font="14px sans-serif";x.textAlign="left";ORDER.forEach((k,i)=>{const v=d[k];x.fillStyle="#ddd";x.fillText(ZC[k][0]+": "+v,110,y+i*24);x.fillStyle="#262637";x.fillRect(330,y+i*24-10,120,8);x.fillStyle=v>=85?"#00b894":v>=70?"#fdcb6e":"#e17055";x.fillRect(330,y+i*24-10,120*v/100,8);});}
+x.textAlign="center";x.fillStyle="#888";x.font="15px sans-serif";x.fillText("anirudh091109-a11y.github.io/faceflow",300,740);return new Promise(r=>cv.toBlob(b=>r(b),"image/png"));}
+async function shareCard(paid){const b=await makeCard(paid);if(!b)return;const f=new File([b],"FaceFlow-Score.png",{type:"image/png"});const txt=`My FaceFlow AI Score: ${lastData.overall}/100 (${lastData.shape})`;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"FaceFlow AI",text:txt});return;}catch{}}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="FaceFlow-Score.png";a.click();}
+$("shareFree").onclick=()=>shareCard(false);
+$("sharePaid").onclick=()=>shareCard(true);
+$("cam").addEventListener("change",e=>handleFile(e.target.files[0]));
+$("gal").addEventListener("change",e=>handleFile(e.target.files[0]));
+function refreshUI(){
+  const ok=!!lic;
+  $("locked").style.display=ok?"none":"block";
+  [1,2,3].forEach(i=>{const w=$("lock"+i);if(w)w.classList.toggle("locked",!ok);});
+  const pb=$("planBadge");
+  if(ok&&pb){pb.style.display="block";let ex=(lic.k||"").split("-")[2]||"";pb.textContent=lic.pl==="L"?"DEMO PREVIEW - Full report unlocked for preview":("Active Plan: Monthly (Valid till "+ex.slice(4,6)+"/"+ex.slice(2,4)+"/20"+ex.slice(0,2)+")");}
+  else if(pb)pb.style.display="none";
+  if(lastData)renderPaid();
+}
+function updateHero(d,pot){
+  const av=$("avatarCv");
+  if(av&&d&&d.pts){
+    av.style.display="block";
+    const ax=av.getContext("2d");
+    ax.clearRect(0,0,240,240);
+    let xs=d.pts.map(p=>p.x*d.cw),ys=d.pts.map(p=>p.y*d.ch);
+    let x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const fw=Math.max(x1-x0,y1-y0,20)*1.25,cx=(x0+x1)/2,cy=(y0+y1)/2;
+    ax.save();ax.beginPath();ax.arc(120,120,116,0,Math.PI*2);ax.clip();
+    ax.drawImage(c,cx-fw/2,cy-fw/2,fw,fw,0,0,240,240);
+    ax.restore();
+  }
+  if($("scoreRing"))$("scoreRing").style.setProperty("--p",(d?d.overall:0)+"%");
+  if($("heroPot"))$("heroPot").textContent=pot?pot.pot:"-";
+  if($("heroPhi"))$("heroPhi").textContent=(d?d.phi:"-")+"%";
+  if($("heroShape"))$("heroShape").textContent=d?d.shape:"-";
+  if($("uploadCard"))$("uploadCard").style.display="none";
+  if($("newScan"))$("newScan").style.display="block";
+}
+function setupDash(){
+  const sub=document.querySelector(".sub");
+  const rcard=$("result")?$("result").firstElementChild:null;
+  if(rcard){
+    rcard.classList.add("hero");
+    const aw=document.createElement("div");aw.className="avatar-wrap";
+    aw.innerHTML='<canvas id="avatarCv" width="240" height="240" class="avatar" style="display:none"></canvas>';
+    rcard.insertBefore(aw,rcard.firstChild);
+    const ring=document.createElement("div");ring.id="scoreRing";ring.className="ring";
+    const rin=document.createElement("div");rin.className="ring-in";
+    const ov=$("overall"),vd=$("verdict");
+    if(ov&&vd){rin.appendChild(ov);rin.appendChild(vd);}
+    ring.appendChild(rin);
+    rcard.insertBefore(ring,aw.nextSibling);
+    const hs=document.createElement("div");hs.className="hero-stats";
+    hs.innerHTML='<div class="stat"><span>Potential</span><b id="heroPot">-</b></div><div class="stat"><span>Phi Harmony</span><b id="heroPhi">-</b></div><div class="stat"><span>Face Shape</span><b id="heroShape">-</b></div>';
+    rcard.insertBefore(hs,ring.nextSibling);
+    const ns=document.createElement("button");ns.id="newScan";ns.className="btn dark";ns.style.display="none";ns.textContent="Scan Another Selfie";
+    ns.onclick=()=>{if($("uploadCard"))$("uploadCard").style.display="block";$("result").style.display="none";window.scrollTo({top:0,behavior:"smooth"});};
+    rcard.appendChild(ns);
+  }
+  let before=[],n=sub.nextElementSibling;
+  while(n&&n.id!=="profModal"&&n.tagName!=="FOOTER"){
+    const nx=n.nextElementSibling;before.push(n);n=nx;
+  }
+  const tabs=document.createElement("div");
+  tabs.className="tabs";tabs.id="tabs";
+  ["Home","Analysis","Ratios","Routine"].forEach((t,i)=>{
+    const b=document.createElement("button");
+    b.className="tab"+(i?"":" active");b.textContent=t;
+    b.onclick=()=>goDash(i);tabs.appendChild(b);
+  });
+  const track=document.createElement("div");
+  track.className="dash-track";track.id="dashTrack";
+  const ds=[0,1,2,3].map((_,i)=>{
+    const d=document.createElement("div");
+    d.className="dash";d.id="d"+i;track.appendChild(d);return d;
+  });
+  sub.after(tabs);tabs.after(track);
+  const uc=$("cam").closest(".card");if(uc)uc.id="uploadCard";
+  before.forEach(e=>ds[0].appendChild(e));
+  if($("result"))ds[0].appendChild($("result"));
+  if($("locked"))ds[0].appendChild($("locked"));
+  const paid=$("paid");
+  if(paid){
+    [...paid.children].forEach(c=>{
+      if(c.id==="planBadge"||c.id==="sharePaid")ds[0].appendChild(c);
+      else if(c.querySelector&&c.querySelector("#zones"))ds[1].appendChild(c);
+      else if(c.querySelector&&(c.querySelector("#ratios")||c.querySelector("#potentialBox")))ds[2].appendChild(c);
+      else if(c.querySelector&&(c.querySelector("#plan")||c.querySelector("#chart")))ds[3].appendChild(c);
+      else ds[0].appendChild(c);
+    });
+    paid.remove();
+  }
+  for(let i=1;i<=3;i++){
+    const w=document.createElement("div");w.className="lockwrap locked";w.id="lock"+i;
+    const bl=document.createElement("div");bl.className="blurme";
+    while(ds[i].firstChild)bl.appendChild(ds[i].firstChild);
+    w.appendChild(bl);
+    const ov=document.createElement("div");ov.className="lockOverlay";
+    ov.innerHTML='<div style="font-size:28px">🔒</div><b>Unlock to view</b><p class="small">Premium: 9-zone report, ratios, potential & 30-day plan.</p><button class="btn" onclick="goDash(0)">Unlock from Home</button>';
+    w.appendChild(ov);ds[i].appendChild(w);
+  }
+  window.goDash=i=>track.scrollTo({left:ds[i].offsetLeft,behavior:"smooth"});
+  track.addEventListener("scroll",()=>{
+    const i=ds.reduce((a,d,j)=>Math.abs(d.offsetLeft-track.scrollLeft)<Math.abs(ds[a].offsetLeft-track.scrollLeft)?j:a,0);
+    document.querySelectorAll(".tab").forEach((t,j)=>t.classList.toggle("active",j===i));
+  });
+}
+
+setupDash();
+refreshUI();
+</script><script>
+(function(){
+var LIM=3;
+function u(){return +(localStorage.getItem("ffstudio_u")||0);}
+function setU(v){localStorage.setItem("ffstudio_u",v);}
+var b=document.getElementById("demoBanner");
+function show(){if(b)b.textContent="DEMO PREVIEW - "+(LIM-u())+" free scan(s) left - Custom salon version after setup";}
+show();
+var last=false;
+document.addEventListener("change",function(e){
+if(e.target&&(e.target.id==="cam"||e.target.id==="gal")){
+if(u()>=LIM){e.target.value="";e.stopImmediatePropagation();alert("Demo scan limit reached (3 scans). DM 'DEMO' on Instagram for your salon's custom preview.");show();}
+}
+},true);
+var r=document.getElementById("result");
+if(r){new MutationObserver(function(){
+var vis=r.style.display==="block";
+if(vis&&!last){setU(Math.min(LIM,u()+1));show();}
+last=vis;
+}).observe(r,{attributes:true,attributeFilter:["style"]});}
+})();
+</script>
+</body></html>
